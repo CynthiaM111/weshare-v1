@@ -10,6 +10,8 @@
     "build": "npm run build -w web",
     "start": "npm run start -w web",
     "lint": "npm run lint -w web",
+    "test": "npm run test --prefix apps/mobile/weshare",
+    "test:shared": "deno test --allow-env --no-check supabase/functions/_shared/internal-test-phones_test.ts supabase/functions/_shared/pawapay-parse_test.ts",
     "db:push": "npm run db:push -w web",
     "db:migrate": "npm run db:migrate -w web",
     "db:studio": "npm run db:studio -w web",

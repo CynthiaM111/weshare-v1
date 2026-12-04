@@ -10,3 +10,15 @@ export function parsePawapayEntityStatus(data: Record<string, unknown>): string 
     wrapperStatus ??
     "UNKNOWN";
 }
+
+/** Parse depositId + status from a PawaPay webhook / callback body. */
+export function parseDepositCallback(body: Record<string, unknown>): {
+  depositId?: string;
+  status?: string;
+} {
+  const data = body.data as Record<string, unknown> | undefined;
+  return {
+    depositId: (body.depositId as string) ?? (data?.depositId as string),
+    status: (data?.status as string) ?? (body.status as string),
+  };
+}

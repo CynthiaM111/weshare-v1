@@ -195,6 +195,23 @@ npx supabase functions deploy <name>
 
 Backend secrets (SMS, PawaPay tokens, webhook, OTP bypass) live in Supabase, not in the mobile `.env`.
 
+## Testing
+
+Automated unit tests cover auth- and ride-critical pure logic (Rwanda phone / network detection, booking cutoff, GPS distance, app env flags, PawaPay callback parsing). They do **not** replace a device check for MoMo PIN prompts, real GPS, or push on a physical phone.
+
+```bash
+# Mobile (Jest) — from repo root or apps/mobile/weshare
+npm test
+
+# Supabase shared helpers (Deno)
+npm run test:shared
+```
+
+CI runs both suites on push/PR via `.github/workflows/test.yml`.
+
+**Still manual on device:** cold open of a release/preview APK, OTP SMS (or bypass), Maps, deposit PIN, start/complete GPS, and push notifications.
+
 ## License
 
 MIT
+

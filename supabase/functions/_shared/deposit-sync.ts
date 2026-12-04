@@ -53,13 +53,4 @@ export async function syncDepositStatus(
   }
 }
 
-export function parseDepositCallback(body: Record<string, unknown>): {
-  depositId?: string;
-  status?: string;
-} {
-  const data = body.data as Record<string, unknown> | undefined;
-  return {
-    depositId: (body.depositId as string) ?? (data?.depositId as string),
-    status: (data?.status as string) ?? (body.status as string),
-  };
-}
+export { parseDepositCallback } from "./pawapay-parse.ts";

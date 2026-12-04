@@ -1,6 +1,9 @@
 import { supabase } from '@/lib/supabase';
+import { haversineDistance } from '@/lib/geo';
+import { detectNetwork, type MobileNetwork } from '@/lib/mobile-network';
 
-export type MobileNetwork = 'MTN_MOMO_RWA' | 'AIRTEL_RWA';
+export type { MobileNetwork };
+export { detectNetwork, haversineDistance };
 
 export type PaymentStatus =
   | 'COMPLETED'
@@ -70,39 +73,6 @@ export function rowToPayment(row: any): Payment {
     releasedAt: row.released_at ?? null,
     createdAt: row.created_at,
   };
-}
-
-/**
- * Detects the mobile-money network from a Rwandan phone number.
- * Strips a +250 or 250 prefix, then inspects the first three digits.
- */
-export function detectNetwork(phone: string): MobileNetwork {
-  let local = phone.trim();
-  if (local.startsWith('+250')) local = local.slice(4);
-  else if (local.startsWith('250')) local = local.slice(3);
-
-  const prefix = local.slice(0, 3);
-  if (prefix === '078' || prefix === '079') return 'MTN_MOMO_RWA';
-  if (prefix === '073' || prefix === '072') return 'AIRTEL_RWA';
-  return 'MTN_MOMO_RWA';
-}
-
-/** Great-circle distance between two coordinates in kilometers (R = 6371). */
-export function haversineDistance(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
-  const R = 6371;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
 }
 
 /** Starts the escrow deposit via the pawapay-deposit Edge Function. */

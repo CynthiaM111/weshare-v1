@@ -1,188 +1,200 @@
-# WeShare - Carpooling & Bus Ticketing Platform
+# WeShare
 
-This repository is an **npm workspaces monorepo**: the Next.js web app lives under `apps/web`, and the Expo React Native app under `apps/mobile`. Shared libraries can go in `packages/` as you add them.
+Carpooling for Rwanda: riders and drivers share trips, pay with Mobile Money (MTN / Airtel) through PawaPay escrow, and coordinate start/complete with GPS checks.
 
-## Features
+This repo is an **npm workspaces monorepo**. The live product is an Expo mobile app backed by Supabase, plus a Next.js marketing site and admin tools.
 
-### Carpooling
-- Drivers can post trips with detailed location information
-- Passengers can browse and book available trips
-- Driver confirmation workflow
-- In-app messaging between drivers and passengers
-- Mobile Money payment integration
+## Architecture at a glance
 
-### Bus Ticketing
-- Travel agencies can post bus trips (minimum 2 days in advance)
-- Users can book tickets online (maximum 2 hours before departure)
-- Ticket cancellation with time limits
-
-### Authentication
-- Mobile number-based authentication (MTN/Airtel Rwanda)
-- Auto-verification for Rwandan phone numbers
-- Role-based access control (Driver, Passenger, Agency)
-
-## Tech Stack
-
-- **Framework**: Next.js 14+ (App Router) with TypeScript
-- **Database**: PostgreSQL with Prisma ORM
-- **Authentication**: Mobile number-based with auto-verification
-- **Payments**: Mobile Money integration (MTN, Airtel)
-- **UI**: Tailwind CSS + Sonner for toasts
-- **Validation**: Zod
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- PostgreSQL database
-- npm or yarn
-
-### Installation
-
-1. Clone the repository
-```bash
-git clone <repository-url>
-cd weshare-v3
+```
+┌─────────────────────┐     ┌──────────────────────┐
+│  Expo mobile app    │     │  Next.js (apps/web)  │
+│  apps/mobile/weshare│     │  marketing + admin   │
+└─────────┬───────────┘     └──────────┬───────────┘
+          │  anon key / session        │  service role (admin)
+          ▼                            ▼
+┌──────────────────────────────────────────────────┐
+│                   Supabase                        │
+│  Auth (phone OTP) · Postgres + RLS · Edge Fn      │
+│  Storage (driver docs) · Realtime-ish via polls   │
+└───────────┬───────────────────────┬───────────────┘
+            │                       │
+            ▼                       ▼
+   Africa’s Talking SMS      PawaPay (MoMo deposit/payout)
 ```
 
-2. Install dependencies (from the repository root)
-```bash
-npm install
-```
+| Layer | Path | Role |
+|-------|------|------|
+| Mobile | `apps/mobile/weshare` | Rider/driver product (Expo Router, maps, payments UI) |
+| Web | `apps/web` | Marketing site + driver-verification admin |
+| Backend | `supabase/` | Migrations, RLS, Deno edge functions, ops scripts |
+| Shared | `packages/shared` | Legacy helpers; apps talk to Supabase directly today |
 
-3. Set up environment variables for the web app
-```bash
-cp .env.example apps/web/.env
-```
-
-(if you do not have `.env.example`, create `apps/web/.env` manually)
-
-Edit `apps/web/.env` and add your:
-- `DATABASE_URL`: PostgreSQL connection string
-- `NEXTAUTH_SECRET`: Random secret for authentication
-- `NEXTAUTH_URL`: Your application URL (e.g., http://localhost:3000)
-- Mobile Money API keys (MTN_API_KEY, AIRTEL_API_KEY)
-
-4. Set up the database
-```bash
-# Generate Prisma client
-npm run db:generate
-
-# Push schema to database
-npm run db:push
-
-# Seed the database with test data
-npm run db:seed
-```
-
-5. Run the development server (web)
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Mobile (Expo)
-
-From the repository root:
-
-```bash
-npm run mobile
-```
-
-Or from `apps/mobile`: `npm run start` (then choose iOS simulator, Android emulator, or Expo Go).
-
-Set **`EXPO_PUBLIC_API_URL`** to your Next.js origin when the API is not on the same machine (for example `http://192.168.1.10:3000` on a phone, or `http://10.0.2.2:3000` for the Android emulator hitting your computer’s localhost).
-
-## Database Seeding
-
-The seed script creates realistic test data:
-- 9 drivers, 17 passengers, 4 agencies
-- 35 carpooling trips with various statuses
-- 45 bookings with different states
-- 60 messages between drivers and passengers
-- 35 completed payments
-- 18 bus trips
-- 25 ticket bookings
-
-Run seeding with:
-```bash
-npm run db:seed
-```
-
-## Project Structure
+## Monorepo layout
 
 ```
 weshare-v3/
 ├── apps/
-│   ├── web/               # Next.js 14 (App Router)
-│   │   ├── app/           # Routes & API
-│   │   ├── components/
-│   │   ├── lib/
-│   │   ├── prisma/
-│   │   └── public/
-│   └── mobile/            # Expo (React Native)
-├── packages/              # Optional shared packages (types, UI, API client)
-└── package.json           # Workspaces root
+│   ├── mobile/weshare/   # Expo SDK 58 app (com.wesharerw.app)
+│   └── web/              # Next.js 14 marketing + admin
+├── packages/
+│   └── shared/           # @weshare/shared (not wired into live apps)
+├── supabase/
+│   ├── functions/        # Edge: SMS, PawaPay, push
+│   ├── migrations/       # Incremental SQL / RLS
+│   └── scripts/          # Sandbox↔production flips, internal testing
+├── netlify.toml          # Deploys apps/web
+└── package.json          # Workspaces root (most scripts → web)
 ```
 
-## API Routes
+## Mobile app (`apps/mobile/weshare`)
 
-### Authentication
-- `POST /api/auth/login` - Login/Register with phone number
+**Stack:** Expo ~58, Expo Router, React Native, Supabase JS, `react-native-maps`, Expo Location / Notifications.
 
-### Trips
-- `GET /api/trips` - List trips (with filters)
-- `POST /api/trips` - Create a new trip (Driver only)
+### Routing
 
-### Bookings
-- `GET /api/bookings` - Get user's bookings
-- `POST /api/bookings` - Create a booking
-- `PATCH /api/bookings/[id]/confirm` - Confirm booking (Driver only)
+- `app/_layout.tsx` — session provider, splash, push token sync
+- `app/auth/` — phone sign-in, OTP, signup
+- `app/(tabs)/` — **Find Ride**, **Post Ride**, **My Rides**, **Bookings**, **Profile**
+- Nested screens: ride detail/edit, booking confirm/pending, notifications, driver verification
 
-### Messages
-- `GET /api/messages/[bookingId]` - Get messages for a booking
-- `POST /api/messages/[bookingId]` - Send a message
+Public browsing of Find Ride is allowed; other flows gate behind `AuthGate` + session.
+
+### Key modules
+
+| Folder / file | Responsibility |
+|---------------|----------------|
+| `lib/auth/` | OTP, session, profiles, Rwanda phone helpers |
+| `lib/rides.ts` / `lib/bookings.ts` | Ride CRUD and booking lifecycle |
+| `lib/payments.ts` / `lib/payment-fees.ts` | PawaPay deposit/payout + 5% fee |
+| `lib/location.ts` / `lib/places.ts` | GPS verify + Places / OSM search |
+| `lib/device-notifications.ts` | Expo push → `push_tokens` |
+| `lib/app-env.ts` | `APP_ENV`, GPS/OTP/photo feature flags |
+| `hooks/use-session.tsx` | Auth state for the tree |
+
+Config: `app.json` + `app.config.js` (loads env files, injects Maps API key and `google-services.json`).
+
+### EAS build profiles (`eas.json`)
+
+| Profile | App mode | Typical use |
+|---------|----------|-------------|
+| `development` | sandbox, GPS dev on | Dev client |
+| `preview` | sandbox, GPS dev off | Internal APK |
+| `internal` | production (+ OTP bypass) | Play internal testing |
+| `production` | production | Store release |
+
+See `apps/mobile/weshare/INTERNAL_PLAY_TESTING.md` for internal play notes.
+
+## Web (`apps/web`)
+
+- Marketing homepage (Hero, How it works, Download, Contact, …)
+- Admin: `app/admin/verify-drivers/` plus API routes under `app/api/admin/`
+- Deployed via Netlify (`netlify.toml` → `apps/web`)
+
+## Supabase backend
+
+### Data (core tables)
+
+`profiles`, `rides`, `bookings`, `payments`, `notifications`, plus `driver_verifications`, `push_tokens`, metrics/alerts tables from migrations.
+
+RLS is the access control layer: own-row rules, verified-driver ride inserts, selective profile reads, super-admin verification review.
+
+### Edge functions (`supabase/functions/`)
+
+| Function | Purpose |
+|----------|---------|
+| `send-sms` | Auth SMS hook → Africa’s Talking |
+| `dev-otp-peek` | Show OTP when internal bypass is on |
+| `pawapay-deposit` / `pawapay-check-status` | Passenger MoMo → escrow |
+| `pawapay-payout` / `pawapay-check-payout-status` | Escrow → driver |
+| `pawapay-webhook` | PawaPay callbacks |
+| `send-push` | Expo push delivery |
+
+Shared Deno helpers live under `supabase/functions/_shared/`. Ops scripts under `supabase/scripts/` flip PawaPay sandbox/production and internal testing flags.
+
+## Domain flows
+
+### Auth
+
+1. Rider/driver enters a Rwanda `+250` number  
+2. Supabase Auth OTP → `send-sms` (Africa’s Talking)  
+3. Verify OTP → session; profile upsert on signup  
+
+### Ride lifecycle
+
+1. **Verified** driver posts a ride (`active`)  
+2. Passenger books (`pending`; cutoff 30 minutes before departure)  
+3. Passenger pays MoMo deposit (fare + **5%** WeShare fee) → driver notified  
+4. Driver confirms → `confirmed`  
+5. Driver **starts** (GPS near pickup, unless GPS dev mode)  
+6. Driver **completes** (GPS within ~5 km of destination) → payout; otherwise escrow disputed  
 
 ### Payments
-- `POST /api/payments/process` - Process Mobile Money payment
 
-### Bus Trips
-- `GET /api/bus-trips` - List bus trips
-- `POST /api/bus-trips` - Create bus trip (Agency only)
+- **Deposit:** passenger → escrow (`pawapay-deposit`)  
+- **Payout:** escrow → driver after GPS-verified complete (`pawapay-payout`)  
+- App `EXPO_PUBLIC_APP_ENV` controls UX flags; **PawaPay sandbox vs production** is a separate Supabase secret (`PAWAPAY_ENV`)
 
-### Ticket Bookings
-- `POST /api/ticket-bookings` - Book a bus ticket
-- `DELETE /api/ticket-bookings` - Cancel a ticket
+## Local development
 
-## Development
+### Prerequisites
 
-### Database Management
+- Node.js **≥ 22.13** (mobile / Expo 58)
+- npm
+- Expo account + EAS for device builds
+- Supabase project (URL + anon key; service role for admin/web)
+
+### Install
+
 ```bash
-# Open Prisma Studio (database GUI)
-npm run db:studio
-
-# Generate Prisma client after schema changes
-npm run db:generate
+git clone <repository-url>
+cd weshare-v3
+npm install
 ```
 
-### Building for Production
+### Web
+
 ```bash
-npm run build
-npm start
+# apps/web/.env — see apps/web/.env.example
+npm run dev          # Next.js marketing/admin
 ```
 
-For hosts such as Vercel or Netlify, set the app **root directory** to `apps/web` so installs and builds run in the correct workspace.
+### Mobile
 
-## Notes
+```bash
+cd apps/mobile/weshare
+cp .env.example .env   # if present; set EXPO_PUBLIC_SUPABASE_* and Maps key
+npx expo start
+```
 
-- Authentication uses localStorage for session management (simplified for MVP)
-- Mobile Money integration uses placeholder functions - replace with actual API calls
-- OTP verification is deferred to a future phase (auto-verification enabled for MVP)
-- Real-time messaging uses polling (can be upgraded to WebSockets)
+Preview APK:
+
+```bash
+cd apps/mobile/weshare
+npx eas-cli@latest build --platform android --profile preview
+```
+
+### Supabase
+
+```bash
+# From repo root with Supabase CLI logged in
+npx supabase functions deploy <name>
+# Migrations: supabase/migrations/
+```
+
+## Environment variables (mobile)
+
+| Variable | Notes |
+|----------|--------|
+| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Required (client throws if missing) |
+| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Maps + Places |
+| `EXPO_PUBLIC_APP_ENV` | `sandbox` \| `production` |
+| `EXPO_PUBLIC_GPS_DEV_MODE` | Use ride coords for start/complete (sandbox) |
+| `EXPO_PUBLIC_OTP_DEV_BYPASS` | In-app OTP when server bypass is enabled |
+| `EXPO_PUBLIC_DRIVER_PHOTOS` | Native photo picker for verification |
+
+Backend secrets (SMS, PawaPay tokens, webhook, OTP bypass) live in Supabase, not in the mobile `.env`.
 
 ## License
 
 MIT
-

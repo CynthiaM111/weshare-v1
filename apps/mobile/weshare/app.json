@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "weshare",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#08111F"
-    },
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
@@ -46,6 +41,15 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#08111F",
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
       [
         "expo-location",
         {

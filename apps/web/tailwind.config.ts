@@ -8,6 +8,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        page: "#F7F8FA",
+        surface: "#EEF1F5",
+        ink: {
+          DEFAULT: "#0B1220",
+          muted: "rgba(11, 18, 32, 0.62)",
+        },
         black: {
           DEFAULT: "#000000",
           ink: "#060b14",
@@ -19,9 +25,9 @@ const config: Config = {
           800: "#0E1E35",
         },
         slate: "#1a2d48",
-        paper: "#f2f0eb",
+        paper: "#F7F8FA",
         accent: "#FF6B35",
-        accent2: "#FF4500",
+        accent2: "#E85A24",
         teal: "#00C9B1",
         gold: "#F5C842",
       },
@@ -45,12 +51,12 @@ const config: Config = {
         ],
       },
       maxWidth: {
-        page: "1180px",
+        page: "1120px",
         prose: "42rem",
       },
       borderRadius: {
-        ws: "6px",
-        "ws-lg": "10px",
+        ws: "10px",
+        "ws-lg": "16px",
       },
     },
   },

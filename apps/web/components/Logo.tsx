@@ -5,11 +5,19 @@ type LogoProps = {
   iconOnly?: boolean;
   asLink?: boolean;
   className?: string;
+  tone?: "light" | "dark";
 };
 
-export function Logo({ size = 32, iconOnly = false, asLink = true, className }: LogoProps) {
+export function Logo({
+  size = 32,
+  iconOnly = false,
+  asLink = true,
+  className,
+  tone = "light",
+}: LogoProps) {
   const iconSize = size;
   const fontSize = Math.round(size * 0.75);
+  const wordmark = tone === "dark" ? "text-ink" : "text-white";
 
   const inner = (
     <span
@@ -40,7 +48,7 @@ export function Logo({ size = 32, iconOnly = false, asLink = true, className }: 
           className="font-display font-bold tracking-[-0.03em]"
           style={{ fontSize, lineHeight: 1 }}
         >
-          <span className="text-white">We</span>
+          <span className={wordmark}>We</span>
           <span className="text-accent">Share</span>
         </span>
       )}

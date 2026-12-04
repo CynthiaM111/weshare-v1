@@ -3,34 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --black: #000000;
-  --ink: #060b14;
-  --navy: #0c1829;
-  --slate: #1a2d48;
-  --navy-2: #152238;
-  --paper: #f2f0eb;
-  --paper-ink: #08111f;
+  --page: #f7f8fa;
+  --surface: #eef1f5;
+  --ink: #0b1220;
+  --ink-muted: rgba(11, 18, 32, 0.62);
   --accent: #ff6b35;
-  --accent-2: #ff4500;
+  --accent-2: #e85a24;
   --teal: #00c9b1;
-  --gold: #f5c842;
-  --text: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.55);
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-dark: rgba(8, 17, 31, 0.1);
-  --surface: rgba(255, 255, 255, 0.05);
+  --white: #ffffff;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
-  background-color: var(--black);
+  scroll-padding-top: 80px;
+  color-scheme: light;
+  background-color: var(--page);
 }
 
 body {
-  background: var(--black);
-  color: var(--text);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -42,8 +35,8 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 107, 53, 0.4);
-  color: #fff;
+  background: rgba(255, 107, 53, 0.35);
+  color: #0b1220;
 }
 
 @layer components {
@@ -55,234 +48,55 @@ body {
     @apply py-16 md:py-24 lg:py-28;
   }
 
-  .ws-section-sm {
-    @apply py-12 md:py-16;
+  .ws-bg-page {
+    background-color: var(--page);
+    color: var(--ink);
   }
 
-  /* Section backgrounds — black ↔ bright rhythm */
-  .ws-bg-black {
-    background-color: var(--black);
-    color: var(--text);
+  .ws-bg-surface {
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .ws-bg-ink {
     background-color: var(--ink);
-    color: var(--text);
+    color: var(--white);
   }
 
-  .ws-bg-slate {
-    background-color: var(--slate);
-    color: var(--text);
-  }
-
-  .ws-bg-paper {
-    background-color: var(--paper);
-    color: var(--paper-ink);
-  }
-
-  .ws-bg-paper .ws-headline {
-    color: var(--paper-ink);
-  }
-
-  .ws-bg-paper .ws-lead,
-  .ws-bg-paper .ws-stat-label,
-  .ws-bg-paper .ws-muted {
-    color: rgba(8, 17, 31, 0.65);
-  }
-
-  .ws-bg-paper .ws-section-label::before {
-    background: var(--teal);
-  }
-
-  /* Section label — dash + text, no numbering */
-  .ws-section-label {
-    @apply inline-flex items-center gap-3 font-body text-[11px] font-semibold uppercase tracking-[0.2em] text-teal;
-  }
-
-  .ws-section-label::before {
-    content: "";
-    width: 1.5rem;
-    height: 2px;
-    flex-shrink: 0;
-    background: currentColor;
-  }
-
-  .ws-bg-paper .border-white\/\[0\.08\],
-  .ws-bg-paper [class*="border-white/"] {
-    border-color: var(--hairline-dark) !important;
-  }
-
-  .ws-bg-paper .divide-white\/\[0\.08\] > :not([hidden]) ~ :not([hidden]) {
-    border-color: var(--hairline-dark);
-  }
-
-  .ws-bg-paper .ws-section-rule-line {
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(8, 17, 31, 0.15) 0,
-      rgba(8, 17, 31, 0.15) 6px,
-      transparent 6px,
-      transparent 14px
-    );
-  }
-
-  .ws-bg-paper .ws-panel {
-    background: rgba(8, 17, 31, 0.03);
-    border-color: var(--hairline-dark);
-  }
-
-  .ws-bg-paper .text-white {
-    color: var(--paper-ink) !important;
-  }
-
-  .ws-bg-paper .text-white\/60,
-  .ws-bg-paper .text-white\/55,
-  .ws-bg-paper .text-white\/65,
-  .ws-bg-paper .text-white\/70,
-  .ws-bg-paper .text-white\/72,
-  .ws-bg-paper .text-white\/75 {
-    color: rgba(8, 17, 31, 0.62) !important;
-  }
-
-  .ws-bg-paper .ws-headline {
-    color: var(--paper-ink);
-  }
-
-  /* Legacy aliases */
-  .ws-index {
-    @apply ws-section-label;
-  }
-
-  /* Display headlines */
   .ws-headline {
-    @apply font-display font-bold tracking-[-0.03em] text-white;
-    line-height: 1.05;
+    @apply font-display font-bold tracking-[-0.03em];
+    line-height: 1.08;
   }
 
   .ws-headline-lg {
-    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
   }
 
   .ws-headline-xl {
-    font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
   }
 
   .ws-lead {
-    @apply text-base leading-relaxed text-white/70 sm:text-lg;
+    @apply text-base leading-relaxed sm:text-lg;
   }
 
-  .ws-muted {
-    color: var(--text-muted);
+  .text-ink-muted {
+    color: var(--ink-muted);
   }
 
-  .ws-section-rule {
-    @apply relative flex h-[3px] w-full items-center;
-    background: transparent;
-  }
-
-  .ws-section-rule-stripe {
-    @apply h-full w-full max-w-page mx-auto px-5 sm:px-8 flex items-center gap-0;
-  }
-
-  .ws-section-rule-stripe::before {
-    content: "";
-    @apply block h-[3px] w-12 sm:w-16 shrink-0;
-  }
-
-  .ws-section-rule-stripe.bg-teal::before {
-    background: var(--teal);
-  }
-
-  .ws-section-rule-stripe.bg-accent::before {
-    background: var(--accent);
-  }
-
-  .ws-section-rule-stripe.bg-gold::before {
-    background: var(--gold);
-  }
-
-  .ws-section-rule-stripe.bg-transparent::before {
-    display: none;
-  }
-
-  .ws-section-rule-line {
-    @apply h-px flex-1;
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.1) 0,
-      rgba(255, 255, 255, 0.1) 5px,
-      transparent 5px,
-      transparent 12px
-    );
-  }
-
-  .ws-bg-paper + .ws-section-rule .ws-section-rule-line,
-  .ws-section-rule--on-paper .ws-section-rule-line {
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(8, 17, 31, 0.12) 0,
-      rgba(8, 17, 31, 0.12) 5px,
-      transparent 5px,
-      transparent 12px
-    );
-  }
-
-  /* Map-grid background utility */
-  .ws-route-grid {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
-  /* Panels — bordered, minimal radius, no float shadow */
-  .ws-panel {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease);
-  }
-
-  .ws-panel:hover {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.035);
-  }
-
-  .ws-panel-accent-left {
-    border-left: 3px solid var(--teal);
-  }
-
-  .ws-panel-accent-orange {
-    border-left: 3px solid var(--accent);
-  }
-
-  /* Stat blocks — editorial, not card grid */
-  .ws-stat {
-    @apply border-l-[3px] py-1 pl-5 sm:pl-6;
-  }
-
-  .ws-stat-value {
-    @apply font-display font-bold tabular-nums leading-none tracking-[-0.04em];
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-  }
-
-  .ws-stat-label {
-    @apply mt-3 max-w-xs text-sm leading-relaxed text-white/60;
-  }
-
-  /* Buttons — rectangular, intentional */
   .ws-btn {
     @apply inline-flex items-center justify-center gap-2.5 font-body text-sm font-semibold;
-    border-radius: 6px;
+    border-radius: 10px;
     padding: 12px 22px;
     transition: transform 0.2s var(--ease), background-color 0.2s var(--ease),
-      border-color 0.2s var(--ease), color 0.2s var(--ease);
+      border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
   }
 
   .ws-btn-primary {
     @apply ws-btn text-white;
     background: var(--accent);
-    border: 1px solid rgba(255, 107, 53, 0.5);
+    border: 1px solid transparent;
+    box-shadow: 0 8px 24px rgba(255, 107, 53, 0.22);
   }
 
   .ws-btn-primary:hover {
@@ -296,401 +110,80 @@ body {
 
   .ws-btn-secondary {
     @apply ws-btn text-white;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.28);
   }
 
   .ws-btn-secondary:hover {
-    border-color: rgba(255, 255, 255, 0.65);
-    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.12);
     transform: translateY(-1px);
-  }
-
-  .ws-btn-ghost {
-    @apply ws-btn text-white/70;
-    background: transparent;
-    border: 1px solid transparent;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  .ws-btn-ghost:hover {
-    color: #fff;
-  }
-
-  /* Legacy eyebrow alias */
-  .ws-eyebrow {
-    @apply ws-section-label;
   }
 
   .ws-btn-outline {
-    @apply ws-btn-secondary;
-  }
-
-  .ws-card {
-    @apply ws-panel;
-  }
-
-  .ws-pill-btn {
     @apply ws-btn;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid rgba(11, 18, 32, 0.18);
   }
 
-  /* LinkedIn link */
-  .ws-li-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0;
-    color: #0a66c2;
-    font-size: 13px;
-    font-weight: 600;
-    border-bottom: 1px solid rgba(10, 102, 194, 0.35);
-    transition: color 0.2s ease, border-color 0.2s ease;
+  .ws-btn-outline:hover {
+    border-color: rgba(11, 18, 32, 0.4);
+    background: rgba(11, 18, 32, 0.03);
+    transform: translateY(-1px);
   }
-  .ws-li-pill:hover {
-    color: #378fe9;
-    border-color: rgba(55, 143, 233, 0.6);
-  }
+}
 
-  /* App media */
-  .ws-media-card {
-    background: var(--navy);
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    overflow: hidden;
-  }
+/* Phone media frames — fixed width so large screens don't stretch */
+.ws-phone-frame {
+  width: min(100%, 220px);
+  aspect-ratio: 9 / 19.5;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(11, 18, 32, 0.12);
+  background: #0b1220;
+  box-shadow:
+    0 24px 48px rgba(11, 18, 32, 0.16),
+    0 0 0 8px rgba(11, 18, 32, 0.04);
+}
 
-  .ws-calc-panel {
-    @apply ws-panel;
-    padding: 24px;
-  }
+.ws-phone-frame--video {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 28px 56px rgba(11, 18, 32, 0.22),
+    0 0 0 8px rgba(11, 18, 32, 0.06);
+}
 
-  /* Floating fare calculator */
-  .ws-floating-calc {
-    position: fixed;
-    z-index: 50;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 272px;
-  }
-
-  .ws-floating-calc-inner {
-    background: rgba(0, 0, 0, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-left: 3px solid var(--teal);
-    border-radius: 6px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-  }
-
-  @media (max-width: 1023px) {
-    .ws-floating-calc {
-      left: 12px;
-      right: 12px;
-      top: auto;
-      bottom: 72px;
-      transform: none;
-      width: auto;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    body {
-      padding-bottom: 148px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    main .ws-container,
-    footer .ws-container {
-      padding-left: 320px;
-    }
-  }
-
-  .ws-fc-toggle {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  .ws-fc-label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  .ws-fc-select {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 4px;
-    color: #fff;
-    padding: 8px 30px 8px 12px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff80' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    cursor: pointer;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .ws-fc-select:focus,
-  .ws-fc-select:focus-visible {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.15);
-  }
-
-  .ws-fc-select option {
-    color: var(--navy);
-    background: #ffffff;
-  }
-
-  .ws-fc-step {
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-  }
-
-  .ws-fc-step:hover:not(:disabled) {
-    background: rgba(255, 107, 53, 0.15);
-    border-color: rgba(255, 107, 53, 0.45);
-  }
-
-  .ws-fc-step:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-
-  /* Fuel info strip — static, no marquee */
-  .ws-fuel-banner {
-    position: fixed;
-    top: 64px;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    background: var(--ink);
-    border-bottom: 1px solid var(--hairline);
-    padding: 0;
-  }
-
-  .ws-fuel-strip {
-    @apply ws-container flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5;
-    font-size: 12px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  .ws-fuel-item {
-    @apply inline-flex items-center gap-2 whitespace-nowrap;
-  }
-
-  .ws-fuel-item strong {
-    @apply font-semibold text-white/90;
-  }
-
-  .ws-fuel-dot {
-    @apply h-1.5 w-1.5 shrink-0 bg-teal;
-  }
-
-  /* Live indicator */
-  .ws-pulse-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--teal);
-    flex-shrink: 0;
-  }
-
-  .ws-fact-text {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.45);
-    text-align: center;
-    min-height: 20px;
-    margin: 0;
-    animation: ws-fact-in 0.5s ease-out;
-  }
-
-  /* Navbar */
-  .ws-nav {
-    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
-  }
-
-  .ws-nav-transparent {
-    background-color: rgba(0, 0, 0, 0.45);
-    border-color: transparent;
-  }
-
-  .ws-nav-solid {
-    background-color: var(--black);
-    border-color: var(--hairline);
-  }
-
-  /* Nav links */
-  .ws-nav-link {
-    @apply relative font-body text-[13px] font-medium text-white/60 transition-colors duration-200;
-  }
-
-  .ws-nav-link:hover {
-    @apply text-white;
-  }
-
-  .ws-nav-link::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -4px;
-    width: 0;
-    height: 2px;
-    background: var(--teal);
-    transition: width 0.25s var(--ease);
-  }
-
-  .ws-nav-link:hover::after {
-    width: 100%;
-  }
-
-  /* Phone frame for screenshots */
+@media (min-width: 1024px) {
   .ws-phone-frame {
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    overflow: hidden;
-    background: #0a1424;
-  }
-
-  /* Timeline route line */
-  .ws-timeline {
-    position: relative;
-  }
-
-  .ws-timeline::before {
-    content: "";
-    position: absolute;
-    left: 11px;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: repeating-linear-gradient(
-      180deg,
-      rgba(0, 201, 177, 0.5) 0,
-      rgba(0, 201, 177, 0.5) 4px,
-      transparent 4px,
-      transparent 10px
-    );
-  }
-
-  @media (min-width: 1024px) {
-    .ws-timeline::before {
-      left: 50%;
-      transform: translateX(-50%);
-    }
-  }
-
-  /* Download section */
-  .ws-download-card {
-    border: 1px solid var(--hairline);
-    background: var(--ink);
-  }
-
-  .ws-download-store {
-    @apply flex w-full items-center gap-4 px-5 py-4 text-left transition-all duration-200;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
-  }
-
-  .ws-download-store--active {
-    border-color: rgba(255, 107, 53, 0.55);
-    background: var(--accent);
-  }
-
-  .ws-download-store--active:hover {
-    background: var(--accent-2);
-    transform: translateY(-1px);
-  }
-
-  .ws-download-store--soon {
-    cursor: not-allowed;
-    opacity: 0.65;
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .ws-download-perk {
-    @apply flex items-start gap-3 text-sm text-white/60;
-  }
-
-  .ws-download-perk::before {
-    content: "";
-    margin-top: 0.45rem;
-    height: 1px;
-    width: 12px;
-    flex-shrink: 0;
-    background: var(--teal);
-  }
-
-  /* Legacy store button aliases */
-  .ws-store-btn {
-    @apply inline-flex min-w-[220px] items-center gap-3 border px-5 py-3.5 text-left transition-all duration-200;
-    border-radius: 6px;
-  }
-
-  .ws-store-btn-primary {
-    @apply ws-store-btn border-accent/50 bg-accent text-white;
-  }
-
-  .ws-store-btn-primary:hover {
-    background: var(--accent-2);
-    transform: translateY(-1px);
-  }
-
-  .ws-store-btn-muted {
-    @apply ws-store-btn cursor-not-allowed border-white/15 bg-white/[0.03] text-white/60 opacity-80;
+    width: 240px;
   }
 }
 
-/* Hero background video */
-@keyframes heroZoom {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.04); }
-}
-
-.hero-bg-video {
+/* Hero media */
+.hero-bg-video,
+.hero-bg-fallback {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   z-index: 0;
+}
+
+.hero-bg-video {
   animation: heroZoom 20s ease-in-out infinite alternate;
   will-change: transform;
   transform-origin: center;
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
 @media (max-width: 768px) {
@@ -703,19 +196,26 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(
-    105deg,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.72) 45%,
-    rgba(0, 0, 0, 0.5) 100%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(11, 18, 32, 0.72) 0%,
+      rgba(11, 18, 32, 0.82) 50%,
+      rgba(11, 18, 32, 0.94) 100%
+    ),
+    linear-gradient(
+      105deg,
+      rgba(11, 18, 32, 0.88) 0%,
+      rgba(11, 18, 32, 0.55) 48%,
+      rgba(11, 18, 32, 0.4) 100%
+    );
 }
 
 .hero-bg-fallback {
-  background-color: var(--black);
+  background-color: var(--ink);
 }
 
-/* Scroll reveal — subtle */
+/* Scroll reveal */
 .reveal {
   opacity: 0;
   transform: translateY(16px);
@@ -727,14 +227,24 @@ body {
   transform: translateY(0);
 }
 
-@keyframes ws-fact-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-bg-video {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ws-btn-primary:hover,
+  .ws-btn-secondary:hover,
+  .ws-btn-outline:hover {
+    transform: none !important;
+  }
 }
-
-/* Anchor scroll offset: navbar + fuel strip */
-html { scroll-padding-top: 104px; }
-
 /* ── Admin dashboard (WeShare brand tokens) ───────────────── */
 .admin-shell {
   position: relative;

@@ -1,11 +1,15 @@
 import { Tabs } from 'expo-router';
 import { type ComponentProps } from 'react';
-import { View } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 
 import { NotificationBell } from '@/components/NotificationBell';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
+export const unstable_settings = {
+  initialRouteName: 'index',
+};
 
 /**
  * Tab access control:
@@ -19,7 +23,6 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
     <Tabs
-      initialRouteName="index"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: Colors.accent,
@@ -67,6 +70,6 @@ export default function TabsLayout() {
   );
 }
 
-function TabIcon({ name, color }: { name: ComponentProps<typeof IconSymbol>['name']; color: string }) {
-  return <IconSymbol name={name} size={22} color={color} />;
+function TabIcon({ name, color }: { name: ComponentProps<typeof IconSymbol>['name']; color: ColorValue }) {
+  return <IconSymbol name={name} size={22} color={color ?? Colors.accent} />;
 }

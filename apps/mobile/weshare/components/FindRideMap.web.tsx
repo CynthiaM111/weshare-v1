@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { FindRideMapHandle, FindRideMapProps, LatLng, MapRegion } from '@/components/find-ride-map-shared';
@@ -80,7 +80,7 @@ const FindRideMap = forwardRef<FindRideMapHandle, FindRideMapProps>(function Fin
   { isDark, initialRegion, fromCoord, toCoord, routeCoords, routeDashed, onPress },
   ref,
 ) {
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const tileRef = useRef<LeafletLayer | null>(null);
   const overlayRef = useRef<LeafletLayer[]>([]);

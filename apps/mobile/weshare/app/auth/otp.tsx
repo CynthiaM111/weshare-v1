@@ -5,7 +5,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -49,7 +49,7 @@ export default function OtpScreen() {
   const [countdown, setCountdown] = useState(30);
   const [devOtp, setDevOtp] = useState<string | null>(null);
   const [devOtpLoading, setDevOtpLoading] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const insets = useSafeAreaInsets();
   const otpDevBypass = isOtpDevBypassEnabled();
   const isTestPhone = Boolean(phone && isSupabaseAuthTestPhone(phone));

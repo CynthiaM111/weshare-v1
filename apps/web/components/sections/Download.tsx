@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import QRCode from "qrcode";
 import { AppleIcon, GooglePlayIcon } from "../icons/StoreIcons";
-import { SectionLabel } from "../SectionLabel";
 import { Reveal } from "../Reveal";
 
 const PLAY_URL = "https://play.google.com/store";
@@ -19,7 +18,7 @@ async function makeQrSvg(url: string): Promise<string> {
     errorCorrectionLevel: "M",
     margin: 1,
     width: 128,
-    color: { dark: "#08111F", light: "#FFFFFF" },
+    color: { dark: "#0B1220", light: "#FFFFFF" },
   });
 }
 
@@ -30,40 +29,40 @@ export async function Download() {
   ]);
 
   return (
-    <section id="download" className="ws-section relative overflow-hidden ws-bg-black">
+    <section id="download" className="ws-section relative overflow-hidden ws-bg-ink">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 ws-route-grid opacity-30"
+        className="pointer-events-none absolute inset-0 opacity-40"
         style={{
-          maskImage: "linear-gradient(180deg, transparent, black 30%, black 70%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, transparent, black 30%, black 70%, transparent)",
+          background:
+            "radial-gradient(ellipse 80% 60% at 20% 20%, rgba(255,107,53,0.18), transparent 55%), radial-gradient(ellipse 70% 50% at 90% 80%, rgba(0,201,177,0.12), transparent 50%)",
         }}
       />
 
       <div className="ws-container relative">
         <Reveal>
-          <SectionLabel>Download</SectionLabel>
-          <h2 className="ws-headline ws-headline-xl mt-4 max-w-3xl">
+          <h2 className="ws-headline ws-headline-xl max-w-3xl text-white">
             Install <span className="text-accent">WeShare</span>
-            <br className="hidden sm:block" />
-            {" "}and share the road.
+            <br className="hidden sm:block" /> and share the road.
           </h2>
         </Reveal>
 
         <Reveal delay={80}>
-          <div className="ws-download-card mt-10 overflow-hidden lg:mt-12">
+          <div className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] lg:mt-12">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_280px]">
-              {/* Copy + store links */}
-              <div className="border-b border-white/[0.08] p-6 sm:p-8 lg:border-b-0 lg:border-r lg:border-white/[0.08]">
+              <div className="border-b border-white/10 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:border-white/10">
                 <p className="max-w-md text-base leading-relaxed text-white/65 sm:text-lg">
-                  Android is live today. iOS is on the way. Search routes, book a seat,
-                  and pay with mobile money — all from your phone.
+                  Android is live today. iOS is on the way. Search routes, book a
+                  seat, and pay with mobile money — all from your phone.
                 </p>
 
                 <ul className="mt-6 space-y-2.5">
                   {PERKS.map((perk) => (
-                    <li key={perk} className="ws-download-perk">
+                    <li
+                      key={perk}
+                      className="flex items-center gap-2.5 text-sm font-medium text-white/80"
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-sm bg-teal" aria-hidden="true" />
                       {perk}
                     </li>
                   ))}
@@ -86,19 +85,12 @@ export async function Download() {
                 </div>
               </div>
 
-              {/* QR codes */}
-              <div className="grid grid-cols-2 divide-x divide-white/[0.08] bg-black/40 lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:divide-white/[0.08]">
+              <div className="grid grid-cols-2 divide-x divide-white/10 bg-black/30 lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:divide-white/10">
                 <QrCell label="Android" sublabel="Scan to install" svgMarkup={playSvg} />
                 <QrCell label="iOS" sublabel="Coming soon" svgMarkup={appleSvg} muted />
               </div>
             </div>
           </div>
-        </Reveal>
-
-        <Reveal delay={140}>
-          <p className="mt-6 text-xs font-medium uppercase tracking-[0.14em] text-white/35">
-            Available in Rwanda · Built for intercity travel
-          </p>
         </Reveal>
       </div>
     </section>
@@ -120,19 +112,17 @@ function StoreLink({
   active?: boolean;
   disabled?: boolean;
 }) {
-  const className = `ws-download-store group ${
-    active ? "ws-download-store--active" : ""
-  } ${disabled ? "ws-download-store--soon" : ""}`;
+  const className = `group flex items-center gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
+    active
+      ? "border-accent/50 bg-accent text-white hover:bg-accent2"
+      : "border-white/15 bg-white/[0.03] text-white/70"
+  } ${disabled ? "cursor-default opacity-70" : ""}`;
 
   const inner = (
     <>
       {icon}
       <span className="flex flex-col leading-tight">
-        <span
-          className={`text-[10px] font-medium uppercase tracking-[0.14em] ${
-            active ? "text-white/75" : "text-white/45"
-          }`}
-        >
+        <span className="text-[10px] font-medium uppercase tracking-[0.14em] opacity-80">
           {label}
         </span>
         <span className="font-display text-lg font-bold text-white">{store}</span>
@@ -140,7 +130,7 @@ function StoreLink({
       {active && (
         <span
           aria-hidden="true"
-          className="ml-auto text-lg text-white/70 transition-transform duration-200 group-hover:translate-x-0.5"
+          className="ml-auto text-lg text-white/80 transition-transform duration-200 group-hover:translate-x-0.5"
         >
           →
         </span>
@@ -186,8 +176,9 @@ function QrCell({
         {sublabel}
       </p>
       <div
-        className={`mt-3 border bg-white p-2.5 ${muted ? "opacity-50" : ""}`}
-        style={{ borderColor: "rgba(255,255,255,0.12)" }}
+        className={`mt-3 rounded-lg border border-white/10 bg-white p-2.5 ${
+          muted ? "opacity-50" : ""
+        }`}
       >
         <div
           aria-label={`QR code for ${label}`}

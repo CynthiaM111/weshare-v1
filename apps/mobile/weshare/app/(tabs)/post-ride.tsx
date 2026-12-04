@@ -219,7 +219,6 @@ function PostRideVerificationGate({
 // Separate form component so hooks aren't called conditionally
 function PostRideForm({ router, insets, isDark, hair, textPri, textSub, inputBg, cardBg, session }: any) {
   const [step, setStep] = useState<Step>('Route');
-  const scrollRef = useRef<ScrollView>(null);
 
   // Route
   const [fromText, setFromText] = useState('');
@@ -542,7 +541,6 @@ function PostRideForm({ router, insets, isDark, hair, textPri, textSub, inputBg,
         </View>
 
         <ScrollView
-          ref={scrollRef}
           style={{ flex: 1 }}
           contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
           keyboardShouldPersistTaps="handled"

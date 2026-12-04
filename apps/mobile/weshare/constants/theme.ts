@@ -1,3 +1,8 @@
+export const Fonts = {
+  rounded: 'System',
+  mono: 'monospace',
+};
+
 export const Colors = {
   midnight: '#0D1B2A',
   midnight2: '#142A44',

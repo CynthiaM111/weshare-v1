@@ -762,6 +762,14 @@ function RideCard({ ride, expanded, onToggle, onBook, onManage, isOwn, cardBg, h
                             {ride.seats}
                         </ThemedText>
                     </View>
+                    {ride.driver?.avgRating != null ? (
+                        <View style={[styles.resultSeatsPill, { backgroundColor: inputBg }]}>
+                            <IconSymbol name="star.fill" size={11} color="#F5B700" />
+                            <ThemedText style={[styles.resultSeatsText, { color: textPri }]}>
+                                {ride.driver.avgRating.toFixed(1)}
+                            </ThemedText>
+                        </View>
+                    ) : null}
                 </View>
 
                 <View style={styles.resultBottom}>

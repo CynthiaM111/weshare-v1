@@ -50,6 +50,8 @@ describe('rideFromSearchRow', () => {
       driver_verified: true,
       driver_car_model: ' KIA ',
       driver_car_color: 'Grey',
+      driver_avg_rating: null,
+      driver_rating_count: 2,
     });
     expect(ride.driver).toEqual({
       driverId: 'driver-1',
@@ -57,7 +59,22 @@ describe('rideFromSearchRow', () => {
       driverVerified: true,
       carModel: 'KIA',
       carColor: 'Grey',
+      avgRating: null,
+      ratingCount: 2,
     });
+  });
+
+  it('maps the public rating average and count', () => {
+    const ride = rideFromSearchRow({
+      ...baseRow,
+      driver_display_name: 'Thierry',
+      driver_verified: true,
+      driver_car_model: 'KIA',
+      driver_car_color: 'Grey',
+      driver_avg_rating: '4.7',
+      driver_rating_count: 9,
+    });
+    expect(ride.driver).toMatchObject({ avgRating: 4.7, ratingCount: 9 });
   });
 
   it('falls back to defaults when driver fields are blank', () => {
@@ -72,6 +89,8 @@ describe('rideFromSearchRow', () => {
       displayName: 'WeShare Driver',
       carModel: 'Vehicle',
       carColor: 'Silver',
+      avgRating: null,
+      ratingCount: 0,
     });
   });
 

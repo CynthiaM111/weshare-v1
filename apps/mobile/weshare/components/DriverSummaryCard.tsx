@@ -5,8 +5,10 @@ import { DriverVerifiedBadge } from '@/components/DriverVerifiedBadge';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import type { RideDriverPublic, RideDriverWithContact } from '@/lib/ride-drivers';
+import { formatRatingSummary } from '@/lib/review-rules';
 
 const TEAL = '#00C9B1';
+const GOLD = '#F5B700';
 
 type Props = {
   driver: RideDriverPublic | RideDriverWithContact;
@@ -36,6 +38,7 @@ export function DriverSummaryCard({
     : null;
   const hasBookingDetails = Boolean(contact && (contact.phoneE164 || contact.licensePlate));
   const displayName = contact?.fullName?.trim() || driver.displayName;
+  const ratingSummary = formatRatingSummary(driver.avgRating, driver.ratingCount);
 
   return (
     <View style={[styles.card, { borderColor: hair, backgroundColor: cardBg ?? 'transparent' }]}>
@@ -45,6 +48,12 @@ export function DriverSummaryCard({
           {displayName}
         </ThemedText>
         {driver.driverVerified ? <DriverVerifiedBadge compact /> : null}
+        {ratingSummary ? (
+          <View style={styles.ratingRow}>
+            <IconSymbol name="star.fill" size={13} color={GOLD} />
+            <ThemedText style={[styles.ratingText, { color: textPri }]}>{ratingSummary}</ThemedText>
+          </View>
+        ) : null}
         <ThemedText style={[styles.carLine, { color: textSub }]} numberOfLines={1}>
           {driver.carModel} · {driver.carColor}
         </ThemedText>
@@ -82,6 +91,8 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, gap: 4 },
   name: { fontSize: 16, fontWeight: '900' },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  ratingText: { fontSize: 13, fontWeight: '800' },
   carLine: { fontSize: 13, fontWeight: '700', marginTop: 2 },
   plateLine: { fontSize: 13, fontWeight: '800', marginTop: 2, letterSpacing: 0.3 },
   phoneRow: {

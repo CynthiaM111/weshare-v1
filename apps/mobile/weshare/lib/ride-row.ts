@@ -1,4 +1,5 @@
 import type { RideDriverPublic } from './ride-drivers';
+import { parseAvgRating } from './review-rules';
 
 export type Ride = {
   id: string;
@@ -53,6 +54,8 @@ export function rideFromSearchRow(row: any): Ride {
       driverVerified: true,
       carModel: row.driver_car_model?.trim() || 'Vehicle',
       carColor: row.driver_car_color?.trim() || 'Silver',
+      avgRating: parseAvgRating(row.driver_avg_rating),
+      ratingCount: row.driver_rating_count ?? 0,
     },
   };
 }

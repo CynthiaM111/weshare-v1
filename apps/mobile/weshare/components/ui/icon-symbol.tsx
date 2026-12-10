@@ -63,6 +63,8 @@ const MAPPING = {
   'shield.fill': 'admin-panel-settings',
   'doc.text.fill': 'description',
   'lock.open.fill': 'lock-open',
+  'star.fill': 'star',
+  star: 'star-border',
 } as const satisfies IconMapping;
 
 /**

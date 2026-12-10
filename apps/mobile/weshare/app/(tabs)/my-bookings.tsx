@@ -32,12 +32,15 @@ import {
 } from '@/lib/bookings';
 import { getDriverContact } from '@/lib/ride-drivers';
 import { DriverSummaryCard } from '@/components/DriverSummaryCard';
+import { RateDriverModal } from '@/components/RateDriverModal';
 import type { RideDriverWithContact } from '@/lib/ride-drivers';
+import { listMyReviewRatings } from '@/lib/reviews';
 
 const NAVY = '#08111F';
 const NAVY_2 = '#0E1E35';
 const ACCENT = '#FF6B35';
 const TEAL = '#00C9B1';
+const GOLD = '#F5B700';
 
 const STRIP_COLOR: Record<string, string> = {
   pending: '#F59E0B',
@@ -134,6 +137,8 @@ function MyBookingsList({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [myRatings, setMyRatings] = useState<Record<string, number>>({});
+  const [rateTarget, setRateTarget] = useState<BookingWithRide | null>(null);
 
   useEffect(() => {
     const id = typeof params.expandBookingId === 'string' ? params.expandBookingId : '';
@@ -142,12 +147,21 @@ function MyBookingsList({
 
   const load = useCallback(async () => {
     try {
-      const data = await listMyBookingsWithRides(session.userId);
+      const [data, ratings] = await Promise.all([
+        listMyBookingsWithRides(session.userId),
+        listMyReviewRatings(session.userId).catch(() => ({} as Record<string, number>)),
+      ]);
       setBookings(data);
+      setMyRatings(ratings);
     } finally {
       setLoading(false);
     }
   }, [session.userId]);
+
+  function onRatingSubmitted(bookingId: string, rating: number) {
+    setMyRatings(prev => ({ ...prev, [bookingId]: rating }));
+    setRateTarget(null);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -239,6 +253,8 @@ function MyBookingsList({
                 expanded={expandedId === b.id}
                 onToggle={() => setExpandedId(prev => (prev === b.id ? null : b.id))}
                 onCancel={onCancel}
+                myRating={myRatings[b.id]}
+                onRate={() => setRateTarget(b)}
                 hair={hair}
                 textPri={textPri}
                 textSub={textSub}
@@ -250,6 +266,20 @@ function MyBookingsList({
           )}
         </ScrollView>
       )}
+
+      <RateDriverModal
+        visible={rateTarget !== null}
+        bookingId={rateTarget?.id ?? null}
+        driverName={rateTarget?.ride?.driver?.displayName ?? 'your driver'}
+        routeLabel={rateTarget?.ride ? `${rateTarget.ride.fromShort} → ${rateTarget.ride.toShort}` : ''}
+        onClose={() => setRateTarget(null)}
+        onSubmitted={onRatingSubmitted}
+        cardBg={cardBg}
+        textPri={textPri}
+        textSub={textSub}
+        hair={hair}
+        inputBg={inputBg}
+      />
     </ScreenSafeArea>
   );
 }
@@ -294,6 +324,8 @@ function BookingCard({
   expanded,
   onToggle,
   onCancel,
+  myRating,
+  onRate,
   hair,
   textPri,
   textSub,
@@ -304,6 +336,8 @@ function BookingCard({
   expanded: boolean;
   onToggle: () => void;
   onCancel: (id: string) => void;
+  myRating?: number;
+  onRate: () => void;
   hair: string;
   textPri: string;
   textSub: string;
@@ -406,6 +440,22 @@ function BookingCard({
         </ThemedText>
       </View>
 
+      {b.status === 'completed' ? (
+        myRating ? (
+          <View style={styles.ratedRow}>
+            <ThemedText style={[styles.ratedLabel, { color: textSub }]}>You rated</ThemedText>
+            {[1, 2, 3, 4, 5].map(n => (
+              <IconSymbol key={n} name={n <= myRating ? 'star.fill' : 'star'} size={15} color={n <= myRating ? GOLD : textSub} />
+            ))}
+          </View>
+        ) : (
+          <Pressable onPress={onRate} style={[styles.rateBtn, { borderColor: GOLD + '66', backgroundColor: GOLD + '14' }]}>
+            <IconSymbol name="star.fill" size={15} color={GOLD} />
+            <ThemedText style={[styles.rateBtnText, { color: textPri }]}>Rate your driver</ThemedText>
+          </Pressable>
+        )
+      ) : null}
+
       {expanded && ride?.driver ? (
         <DriverSummaryCard
           driver={driverContact ?? ride.driver}
@@ -476,4 +526,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   cancelBtnText: { color: '#EF4444', fontSize: 13, fontWeight: '800' },
+  rateBtn: {
+    height: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  rateBtnText: { fontSize: 14, fontWeight: '800' },
+  ratedRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  ratedLabel: { fontSize: 12, fontWeight: '700', marginRight: 4 },
 }) as any;

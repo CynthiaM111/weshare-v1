@@ -5,7 +5,43 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Logo } from "@/components/Logo";
 
-type AdminTab = "drivers" | "metrics";
+type AdminTab = "drivers" | "metrics" | "reviews";
+
+type ReviewsSummary = {
+  periodDays: number;
+  minPublicRatings: number;
+  totals: {
+    allTime: number;
+    inPeriod: number;
+    avgRating: number;
+    lowInPeriod: number;
+    hidden: number;
+    distribution: Record<"1" | "2" | "3" | "4" | "5", number>;
+  };
+  drivers: {
+    driverId: string;
+    driverName: string;
+    driverPhone: string;
+    ratingCount: number;
+    avgRating: number;
+    lowRatingCount: number;
+    publiclyShown: boolean;
+    lastReviewAt: string;
+  }[];
+  recent: {
+    id: string;
+    rating: number;
+    comment: string | null;
+    hidden: boolean;
+    hiddenReason: string | null;
+    createdAt: string;
+    driverName: string;
+    driverPhone: string;
+    passengerName: string;
+    passengerPhone: string;
+    route: string;
+  }[];
+};
 
 type PendingVerification = {
   userId: string;
@@ -121,6 +157,10 @@ export default function AdminVerifyDriversPage() {
   const [metrics, setMetrics] = useState<MetricsSummary | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [metricsDays, setMetricsDays] = useState(7);
+  const [reviews, setReviews] = useState<ReviewsSummary | null>(null);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsDays, setReviewsDays] = useState(30);
+  const [reviewActing, setReviewActing] = useState<string | null>(null);
 
   const checkSession = useCallback(async () => {
     const res = await fetch("/api/admin/session", { cache: "no-store" });
@@ -175,6 +215,50 @@ export default function AdminVerifyDriversPage() {
     }
   }, [metricsDays]);
 
+  const loadReviews = useCallback(async () => {
+    setReviewsLoading(true);
+    setActionError("");
+    try {
+      const res = await fetch(`/api/admin/reviews?days=${reviewsDays}`, { cache: "no-store" });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to load reviews");
+      setReviews(data);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Failed to load reviews");
+    } finally {
+      setReviewsLoading(false);
+    }
+  }, [reviewsDays]);
+
+  async function toggleReviewHidden(id: string, hidden: boolean) {
+    let reason: string | undefined;
+    if (hidden) {
+      const input = window.prompt("Reason for hiding this review (internal):", "");
+      if (input === null) return;
+      reason = input;
+    }
+    setReviewActing(id);
+    setActionError("");
+    try {
+      const res = await fetch(`/api/admin/reviews/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hidden, reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Update failed");
+      await loadReviews();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Update failed");
+    } finally {
+      setReviewActing(null);
+    }
+  }
+
   useEffect(() => {
     void (async () => {
       const ok = await checkSession();
@@ -190,13 +274,18 @@ export default function AdminVerifyDriversPage() {
     const id = window.setInterval(() => {
       void loadQueue();
       if (tab === "metrics") void loadMetrics();
+      if (tab === "reviews") void loadReviews();
     }, 30_000);
     return () => window.clearInterval(id);
-  }, [authenticated, tab, loadQueue, loadMetrics]);
+  }, [authenticated, tab, loadQueue, loadMetrics, loadReviews]);
 
   useEffect(() => {
     if (authenticated && tab === "metrics") void loadMetrics();
   }, [authenticated, tab, metricsDays, loadMetrics]);
+
+  useEffect(() => {
+    if (authenticated && tab === "reviews") void loadReviews();
+  }, [authenticated, tab, reviewsDays, loadReviews]);
 
   async function onLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -327,7 +416,9 @@ export default function AdminVerifyDriversPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void (tab === "metrics" ? loadMetrics() : loadQueue())}
+              onClick={() =>
+                void (tab === "metrics" ? loadMetrics() : tab === "reviews" ? loadReviews() : loadQueue())
+              }
               className="admin-btn-refresh"
             >
               Refresh
@@ -340,6 +431,7 @@ export default function AdminVerifyDriversPage() {
         <div className="admin-nav-bar ws-container flex gap-1 pb-0 pt-1">
           <TabButton active={tab === "drivers"} onClick={() => setTab("drivers")} label="Drivers" />
           <TabButton active={tab === "metrics"} onClick={() => setTab("metrics")} label="Metrics" />
+          <TabButton active={tab === "reviews"} onClick={() => setTab("reviews")} label="Reviews" />
         </div>
       </header>
 
@@ -353,6 +445,15 @@ export default function AdminVerifyDriversPage() {
             loading={metricsLoading}
             days={metricsDays}
             onDaysChange={setMetricsDays}
+          />
+        ) : tab === "reviews" ? (
+          <ReviewsPanel
+            reviews={reviews}
+            loading={reviewsLoading}
+            days={reviewsDays}
+            onDaysChange={setReviewsDays}
+            acting={reviewActing}
+            onToggleHidden={(id, hidden) => void toggleReviewHidden(id, hidden)}
           />
         ) : (
           <>
@@ -894,6 +995,179 @@ function MetricsPanel({
           </div>
         </section>
       ) : null}
+    </div>
+  );
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="admin-text-gold" aria-label={`${rating} out of 5`}>
+      {"★".repeat(rating)}
+      <span className="admin-text-muted">{"★".repeat(5 - rating)}</span>
+    </span>
+  );
+}
+
+function ReviewsPanel({
+  reviews,
+  loading,
+  days,
+  onDaysChange,
+  acting,
+  onToggleHidden,
+}: {
+  reviews: ReviewsSummary | null;
+  loading: boolean;
+  days: number;
+  onDaysChange: (d: number) => void;
+  acting: string | null;
+  onToggleHidden: (id: string, hidden: boolean) => void;
+}) {
+  if (loading && !reviews) {
+    return <p className="text-center text-sm font-semibold admin-text-muted">Loading reviews…</p>;
+  }
+
+  if (!reviews || reviews.totals.allTime + reviews.totals.hidden === 0) {
+    return (
+      <div className="admin-empty px-8 py-16 text-center">
+        <p className="text-2xl font-black admin-text-teal">No reviews yet</p>
+        <p className="mt-2 text-sm font-semibold admin-text-muted">
+          Passengers can rate their driver from My bookings once a trip is complete.
+        </p>
+      </div>
+    );
+  }
+
+  const { totals } = reviews;
+  const maxBucket = Math.max(1, ...Object.values(totals.distribution));
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-semibold admin-text-teal">
+          Driver ratings · public average shows after {reviews.minPublicRatings} ratings
+        </p>
+        <select
+          value={days}
+          onChange={(e) => onDaysChange(Number(e.target.value))}
+          className="admin-time-filter"
+        >
+          <option value={7}>7 days</option>
+          <option value={30}>30 days</option>
+          <option value={90}>90 days</option>
+          <option value={365}>1 year</option>
+        </select>
+      </div>
+
+      <section>
+        <h2 className="admin-section-title">Overview</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard accent="gold" label="Average rating" value={totals.avgRating ? `${totals.avgRating} ★` : "—"} hint="All visible reviews" />
+          <StatCard accent="teal" label="Reviews" value={totals.allTime} hint={`${totals.inPeriod} in last ${reviews.periodDays} days`} />
+          <StatCard
+            accent={totals.lowInPeriod > 0 ? "danger" : "teal"}
+            label="Low ratings (1–2★)"
+            value={totals.lowInPeriod}
+            hint={`Last ${reviews.periodDays} days`}
+            valueClassName={totals.lowInPeriod > 0 ? "admin-stat-value--danger" : "admin-stat-value--teal"}
+          />
+          <StatCard accent="warning" label="Hidden" value={totals.hidden} hint="Excluded from averages" />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="admin-section-title">Distribution</h2>
+        <div className="admin-card space-y-2 p-5">
+          {(["5", "4", "3", "2", "1"] as const).map((star) => {
+            const count = totals.distribution[star] ?? 0;
+            return (
+              <div key={star} className="flex items-center gap-3 text-sm font-bold">
+                <span className="w-8 admin-text-gold">{star}★</span>
+                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-[#F5B700]"
+                    style={{ width: `${(count / maxBucket) * 100}%` }}
+                  />
+                </div>
+                <span className="w-10 text-right text-white/70">{count}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="admin-section-title">Drivers (lowest rated first)</h2>
+        <div className="admin-table-wrap">
+          <table className="admin-table min-w-full text-left">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>Phone</th>
+                <th>Avg</th>
+                <th>Ratings</th>
+                <th>1–2★</th>
+                <th>Shown in app</th>
+                <th>Last review</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reviews.drivers.map((d) => (
+                <tr key={d.driverId}>
+                  <td className="font-semibold text-white">{d.driverName}</td>
+                  <td className="admin-text-muted">{d.driverPhone || "—"}</td>
+                  <td className={d.avgRating < 3.5 ? "admin-text-danger" : "admin-text-gold"}>{d.avgRating} ★</td>
+                  <td>{d.ratingCount}</td>
+                  <td className={d.lowRatingCount > 0 ? "admin-text-danger" : "admin-text-muted"}>{d.lowRatingCount}</td>
+                  <td className={d.publiclyShown ? "admin-text-teal" : "admin-text-muted"}>
+                    {d.publiclyShown ? "✓" : `needs ${reviews.minPublicRatings - d.ratingCount} more`}
+                  </td>
+                  <td>{new Date(d.lastReviewAt).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="admin-section-title">Recent reviews</h2>
+        <div className="space-y-2">
+          {reviews.recent.map((r) => (
+            <div key={r.id} className={`admin-card px-4 py-3 ${r.hidden ? "opacity-50" : ""}`}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold">
+                    <Stars rating={r.rating} />
+                    <span className="ml-2 text-white">{r.driverName}</span>
+                    <span className="admin-text-muted"> · rated by {r.passengerName}</span>
+                    {r.passengerPhone ? <span className="admin-text-muted"> ({r.passengerPhone})</span> : null}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold admin-text-muted">
+                    {r.route} · {new Date(r.createdAt).toLocaleString()}
+                  </p>
+                  {r.comment ? <p className="mt-2 text-sm font-semibold text-white/80">“{r.comment}”</p> : null}
+                  {r.hidden ? (
+                    <p className="mt-1 text-xs font-bold admin-text-warning">
+                      Hidden{r.hiddenReason ? `: ${r.hiddenReason}` : ""}
+                    </p>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  disabled={acting === r.id}
+                  onClick={() => onToggleHidden(r.id, !r.hidden)}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold disabled:opacity-50 ${
+                    r.hidden ? "admin-btn-teal" : "admin-decline-btn"
+                  }`}
+                >
+                  {acting === r.id ? "Saving…" : r.hidden ? "Unhide" : "Hide"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

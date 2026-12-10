@@ -1,3 +1,4 @@
+import { parseAvgRating } from './review-rules';
 import { supabase } from './supabase';
 
 export type RideDriverPublic = {
@@ -6,6 +7,9 @@ export type RideDriverPublic = {
   driverVerified: boolean;
   carModel: string;
   carColor: string;
+  /** Null until the driver has enough visible ratings to show publicly. */
+  avgRating: number | null;
+  ratingCount: number;
 };
 
 export type RideDriverWithContact = RideDriverPublic & {
@@ -23,6 +27,8 @@ type BookingDetailsRow = {
   car_model: string;
   car_color: string;
   driver_verified: boolean;
+  avg_rating: number | string | null;
+  rating_count: number | null;
 };
 
 type SummaryRow = {
@@ -31,6 +37,8 @@ type SummaryRow = {
   driver_verified: boolean;
   car_model: string | null;
   car_color: string | null;
+  avg_rating: number | string | null;
+  rating_count: number | null;
 };
 
 /** Public driver info for browse (first name only, no phone). */
@@ -54,6 +62,8 @@ export async function getPublicDriverSummaries(
       driverVerified: row.driver_verified,
       carModel: row.car_model?.trim() || 'Vehicle',
       carColor: row.car_color?.trim() || 'Silver',
+      avgRating: parseAvgRating(row.avg_rating),
+      ratingCount: row.rating_count ?? 0,
     });
   }
   return map;
@@ -75,6 +85,8 @@ export async function getDriverContact(driverId: string): Promise<RideDriverWith
     driverVerified: row.driver_verified,
     carModel: row.car_model?.trim() || 'Vehicle',
     carColor: row.car_color?.trim() || 'Silver',
+    avgRating: parseAvgRating(row.avg_rating),
+    ratingCount: row.rating_count ?? 0,
     fullName: row.full_name?.trim() || row.display_name || 'WeShare Driver',
     phoneE164: row.phone ?? '',
     licensePlate: row.license_plate?.trim() || '',

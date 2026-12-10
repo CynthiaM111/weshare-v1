@@ -1,52 +1,17 @@
-import { attachDriversToRides, type RideDriverPublic } from './ride-drivers';
+import { attachDriversToRides } from './ride-drivers';
 import { createNotification } from './notifications';
+import { rideFromRow, rideFromSearchRow, type Ride } from './ride-row';
 import { supabase } from './supabase';
+
+export { rideFromRow, type Ride };
+
+/** Max rides returned by Find Ride search (soonest departures first). */
+export const SEARCH_RESULT_LIMIT = 50;
 
 function formatDepartDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-}
-
-export type Ride = {
-  id: string;
-  postedByUserId: string;
-  from: string;
-  fromShort: string;
-  fromLat: number | null;
-  fromLng: number | null;
-  to: string;
-  toShort: string;
-  toLat: number | null;
-  toLng: number | null;
-  departAtISO: string;
-  seats: number;
-  priceRwf: number;
-  note?: string;
-  status: 'active' | 'started' | 'completed' | 'cancelled';
-  createdAtISO: string;
-  driver?: RideDriverPublic;
-};
-
-export function rideFromRow(row: any): Ride {
-  return {
-    id: row.id,
-    postedByUserId: row.posted_by,
-    from: row.from_address,
-    fromShort: row.from_short,
-    fromLat: row.from_lat,
-    fromLng: row.from_lng,
-    to: row.to_address,
-    toShort: row.to_short,
-    toLat: row.to_lat,
-    toLng: row.to_lng,
-    departAtISO: row.depart_at,
-    seats: row.seats,
-    priceRwf: row.price_rwf,
-    note: row.note ?? undefined,
-    status: row.status ?? 'active',
-    createdAtISO: row.created_at,
-  };
 }
 
 /** Ride IDs where sum(confirmed booking seats) >= ride.seats (fully booked). */
@@ -267,29 +232,20 @@ export async function updateRide(
 }
 
 /**
- * Search rides by city/place.
+ * Search rides by city/place via the `search_rides` RPC (single round trip).
  * A ride matches when:
  *   (from_short ILIKE %from% OR from_address ILIKE %from%)
  *   AND (to_short ILIKE %to% OR to_address ILIKE %to%)
  * so "Kigali" finds rides stored as "City of Kigali" and vice versa.
+ * Fully booked rides are excluded server-side across all passengers' bookings.
  */
 export async function searchRides(fromQuery: string, toQuery: string): Promise<Ride[]> {
-  const fullRideIds = await getFullyBookedRideIds();
-  const now = new Date().toISOString();
-  let query = supabase
-    .from('rides')
-    .select('*')
-    .eq('status', 'active')
-    .gte('depart_at', now)
-    .or(`from_short.ilike.%${fromQuery.trim()}%,from_address.ilike.%${fromQuery.trim()}%`)
-    .or(`to_short.ilike.%${toQuery.trim()}%,to_address.ilike.%${toQuery.trim()}%`);
-  if (fullRideIds.length > 0) {
-    query = query.not('id', 'in', `(${fullRideIds.join(',')})`);
-  }
-  const { data, error } = await query.order('depart_at', { ascending: true });
-
+  const { data, error } = await supabase.rpc('search_rides', {
+    p_from: fromQuery.trim(),
+    p_to: toQuery.trim(),
+    p_limit: SEARCH_RESULT_LIMIT,
+  });
 
   if (error) throw new Error(error.message);
-  const rides = (data ?? []).map(rideFromRow);
-  return attachDriversToRides(rides);
+  return (data ?? []).map(rideFromSearchRow);
 }

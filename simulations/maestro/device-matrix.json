@@ -1,0 +1,31 @@
+{
+  "description": "African-market cloud device matrix for Firebase Test Lab / BrowserStack / Maestro Cloud.",
+  "tiers": {
+    "budget_android": {
+      "label": "Budget Android (African market)",
+      "notes": "Low RAM (2-3GB), Android 10-12, slower CPU — catches OOM, ProGuard, and slow-render issues.",
+      "firebaseTestLabModels": [
+        { "model": "a12", "version": "30", "locale": "en", "orientation": "portrait" },
+        { "model": "a13", "version": "31", "locale": "en", "orientation": "portrait" },
+        { "model": "redfin", "version": "30", "locale": "en", "orientation": "portrait" }
+      ],
+      "coverage": {
+        "momo": "Tests UI + mocked PawaPay callback; real SIM PIN still requires physical phone.",
+        "gps": "Tests mocked Kigali->Huye coordinates; real road signal loss requires field test.",
+        "push": "Tests FCM token registration & notification display on Android 11-12."
+      }
+    },
+    "mid_android": {
+      "label": "Mid-range Android",
+      "firebaseTestLabModels": [
+        { "model": "Pixel6", "version": "33", "locale": "en", "orientation": "portrait" }
+      ]
+    },
+    "ios": {
+      "label": "iOS",
+      "maestroCloudDevices": [
+        { "device": "iPhone 13", "iosVersion": "17.4" }
+      ]
+    }
+  }
+}

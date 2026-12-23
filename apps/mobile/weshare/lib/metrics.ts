@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 
+import { getDeviceContext } from './device-info';
 import { supabase } from './supabase';
 
 type MetricEventType = 'search' | 'payment' | 'error' | 'funnel';
@@ -11,15 +12,18 @@ function getAppVersion(): string {
 async function logMetric(
   eventType: MetricEventType,
   payload: Record<string, unknown>,
-  options?: { userId?: string | null; success?: boolean; durationMs?: number }
+  options?: { userId?: string | null; success?: boolean; durationMs?: number; simRunId?: string | null }
 ): Promise<void> {
   try {
+    const device = getDeviceContext();
     await supabase.from('app_metric_events').insert({
       event_type: eventType,
       user_id: options?.userId ?? null,
       success: options?.success ?? true,
       duration_ms: options?.durationMs ?? null,
-      payload: { app_version: getAppVersion(), ...payload },
+      device_tier: device.tier,
+      sim_run_id: options?.simRunId ?? null,
+      payload: { app_version: getAppVersion(), device, ...payload },
     });
   } catch {
     // Never block UX for analytics.

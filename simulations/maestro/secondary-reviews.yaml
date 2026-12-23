@@ -1,0 +1,10 @@
+appId: com.wesharerw.app
+tags:
+  - secondary
+  - reviews
+---
+- launchApp
+- tapOn: "My bookings"
+- extendedWaitUntil:
+    visible: "My bookings"
+    timeout: 10000

@@ -1,0 +1,15 @@
+appId: com.wesharerw.app
+tags:
+  - core
+  - search
+---
+- launchApp
+- assertVisible: "Find a ride"
+- tapOn: "From"
+- inputText: "Kigali"
+- tapOn: "To"
+- inputText: "Huye"
+- tapOn: "Search"
+- extendedWaitUntil:
+    visible: "per seat"
+    timeout: 10000

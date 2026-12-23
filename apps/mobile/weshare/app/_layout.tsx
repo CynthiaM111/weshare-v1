@@ -13,7 +13,10 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSplashReady } from '@/hooks/use-splash-ready';
 import { SessionProvider, useSession } from '@/hooks/use-session';
 import { syncDeviceNotifications } from '@/lib/device-notifications';
+import { initSentry, wrapRootWithSentry } from '@/lib/sentry';
 import { splashPrevented } from '@/lib/splash';
+
+initSentry();
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -55,7 +58,7 @@ function RootNavigator() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
@@ -68,6 +71,8 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRootWithSentry(RootLayout);
 
 const styles = StyleSheet.create({
   root: {

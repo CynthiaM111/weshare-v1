@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { HealthSimPanel } from "@/components/HealthSimPanel";
 import { Logo } from "@/components/Logo";
+import type { HealthSummary } from "@/lib/health-admin";
 
-type AdminTab = "drivers" | "metrics" | "reviews";
+type AdminTab = "drivers" | "metrics" | "reviews" | "health";
 
 type ReviewsSummary = {
   periodDays: number;
@@ -161,6 +163,8 @@ export default function AdminVerifyDriversPage() {
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviewsDays, setReviewsDays] = useState(30);
   const [reviewActing, setReviewActing] = useState<string | null>(null);
+  const [health, setHealth] = useState<HealthSummary | null>(null);
+  const [healthLoading, setHealthLoading] = useState(false);
 
   const checkSession = useCallback(async () => {
     const res = await fetch("/api/admin/session", { cache: "no-store" });
@@ -234,6 +238,25 @@ export default function AdminVerifyDriversPage() {
     }
   }, [reviewsDays]);
 
+  const loadHealth = useCallback(async () => {
+    setHealthLoading(true);
+    setActionError("");
+    try {
+      const res = await fetch("/api/admin/health?days=7", { cache: "no-store" });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to load health");
+      setHealth(data);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Failed to load health");
+    } finally {
+      setHealthLoading(false);
+    }
+  }, []);
+
   async function toggleReviewHidden(id: string, hidden: boolean) {
     let reason: string | undefined;
     if (hidden) {
@@ -275,9 +298,10 @@ export default function AdminVerifyDriversPage() {
       void loadQueue();
       if (tab === "metrics") void loadMetrics();
       if (tab === "reviews") void loadReviews();
+      if (tab === "health") void loadHealth();
     }, 30_000);
     return () => window.clearInterval(id);
-  }, [authenticated, tab, loadQueue, loadMetrics, loadReviews]);
+  }, [authenticated, tab, loadQueue, loadMetrics, loadReviews, loadHealth]);
 
   useEffect(() => {
     if (authenticated && tab === "metrics") void loadMetrics();
@@ -286,6 +310,10 @@ export default function AdminVerifyDriversPage() {
   useEffect(() => {
     if (authenticated && tab === "reviews") void loadReviews();
   }, [authenticated, tab, reviewsDays, loadReviews]);
+
+  useEffect(() => {
+    if (authenticated && tab === "health") void loadHealth();
+  }, [authenticated, tab, loadHealth]);
 
   async function onLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -417,7 +445,15 @@ export default function AdminVerifyDriversPage() {
             <button
               type="button"
               onClick={() =>
-                void (tab === "metrics" ? loadMetrics() : tab === "reviews" ? loadReviews() : loadQueue())
+                void (
+                  tab === "metrics"
+                    ? loadMetrics()
+                    : tab === "reviews"
+                      ? loadReviews()
+                      : tab === "health"
+                        ? loadHealth()
+                        : loadQueue()
+                )
               }
               className="admin-btn-refresh"
             >
@@ -432,6 +468,7 @@ export default function AdminVerifyDriversPage() {
           <TabButton active={tab === "drivers"} onClick={() => setTab("drivers")} label="Drivers" />
           <TabButton active={tab === "metrics"} onClick={() => setTab("metrics")} label="Metrics" />
           <TabButton active={tab === "reviews"} onClick={() => setTab("reviews")} label="Reviews" />
+          <TabButton active={tab === "health"} onClick={() => setTab("health")} label="Health & Sims" />
         </div>
       </header>
 
@@ -455,6 +492,8 @@ export default function AdminVerifyDriversPage() {
             acting={reviewActing}
             onToggleHidden={(id, hidden) => void toggleReviewHidden(id, hidden)}
           />
+        ) : tab === "health" ? (
+          <HealthSimPanel health={health} loading={healthLoading} onReload={loadHealth} />
         ) : (
           <>
         {alerts.length > 0 ? (

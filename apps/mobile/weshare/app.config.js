@@ -41,6 +41,20 @@ module.exports = ({ config }) => {
     config.android.config.googleMaps.apiKey = googleMapsKey;
   }
 
+  // Enable Sentry native source-map upload only when org/project are configured.
+  if (process.env.SENTRY_ORG && process.env.SENTRY_PROJECT) {
+    config.plugins = [
+      ...(config.plugins ?? []),
+      [
+        '@sentry/react-native/expo',
+        {
+          organization: process.env.SENTRY_ORG,
+          project: process.env.SENTRY_PROJECT,
+        },
+      ],
+    ];
+  }
+
   return config;
 };
 
